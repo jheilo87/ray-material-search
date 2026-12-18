@@ -506,6 +506,7 @@ main{padding:14px 0!important}.card{border-radius:21px!important;border:1px soli
 .vendorGroupHead{width:100%;border:0;background:linear-gradient(180deg,#fbfefd,#f5faf7);display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 13px;text-align:left;color:#17324b;cursor:pointer}
 .vendorGroupHead:active{background:#eef8f2}.vendorGroupLogo{width:42px;height:36px;display:grid;place-items:center;border-radius:11px;background:#eef8f3;font-weight:1000;color:#159765;line-height:1;overflow:hidden}
 .vendorGroupLogo.iray{font-size:21px;font-style:italic;letter-spacing:-3px;color:#0788dc}.vendorGroupLogo.dell{width:36px;height:36px;border:2px solid #0788dc;border-radius:50%;background:#fff;color:#0788dc;font-size:8px;letter-spacing:-.5px;justify-self:center}
+.hpMark{width:46px!important;height:46px!important;border-radius:14px;background:#0878bf;color:#fff;font-size:19px;font-weight:1000;justify-self:center}.vendorGroupLogo.hp{width:36px;height:36px;border-radius:10px;background:#0878bf;color:#fff;font-size:14px;justify-self:center}
 .vendorGroupLogo.vieworks{font-size:8px;color:#df0c55;letter-spacing:-.5px;background:#fff3f7}.vendorGroupLogo.i3{font-size:18px;color:#fff;background:linear-gradient(135deg,#0788dc 0 50%,#28b779 50% 100%)}.vendorGroupLogo.unknown{font-size:18px;color:#64748b;background:#eef2f7}
 .vendorGroupName{font-size:15px;font-weight:1000}.vendorGroupSub{display:block;margin-top:2px;font-size:10px;font-weight:800;color:#7a879d}.vendorGroupCount{display:flex;align-items:center;gap:7px;color:#159765;font-size:12px;font-weight:950}.vendorGroupArrow{font-size:15px;color:#8290a7;transition:transform .16s ease}.vendorGroup.collapsed .vendorGroupArrow{transform:rotate(-90deg)}
 .vendorGroupBody{display:flex;flex-direction:column;gap:7px;padding:9px 10px 11px;border-top:1px solid #edf2ef}.vendorGroup.collapsed .vendorGroupBody{display:none}.vendorGroupBody .row{margin:0}.vendorGroupEmpty{padding:11px;text-align:center;color:#8a94a6;font-size:12px}
@@ -711,6 +712,43 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
 @media(max-width:520px){.rsHeader{padding:21px 15px 16px!important}.rsHeaderBrand{padding-right:96px!important;min-height:79px!important}.rsBrand{font-size:30px!important}.rsPageTitle{font-size:17px!important}.rsNavBtn{top:25px!important;width:38px!important;height:38px!important}.rsBack{right:58px!important}.rsHome{right:13px!important}.card{padding:16px!important;border-radius:22px!important}.modeBtn{border-radius:17px!important}}
 
 </style>
+<style id="vendor-row-layout">
+.hpMark,.vendorGroupLogo.hp{border-radius:50%!important;background:#fff url("data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiI+PHRpdGxlPkhQPC90aXRsZT48cGF0aCBmaWxsPSIjMDA5NkQ2IiBkPSJNMTIuMDA2OSAyNGgtLjM1NzJsMi40NTktNi43NDUzaDMuMzc5NmMuNTkwNyAwIDEuMjM2NC0uNDUzMyAxLjQ0MjQtMS4wMTY2bDIuNjY1Mi03LjMwODVjLjQzOTYtMS4xOTUyLS4yNDczLTIuMTcwNi0xLjUyNS0yLjE3MDZoLTQuNjk4M2wtMy45MjkgMTAuNzk4LTIuMjI1NSA2LjEyN0MzLjkyOSAyMi40MzQgMCAxNy42ODA2IDAgMTIuMDA3IDAgNi40OTggMy43MDkyIDEuODU0NiA4Ljc2NDcuNDM5Nkw2LjQ3MDUgNi43NTkgMi42NTE0IDE3LjI1NDdoMi41NDE1TDguNDQ4OCA4LjMzOWgxLjkwOTVsLTMuMjU1OCA4LjkxNThIOS42NDRsMy4wMjIzLTguMzI1MWMuNDM5Ni0xLjE5NTItLjI0NzMtMi4xNzA2LTEuNTI1LTIuMTcwNmgtMi4xNDNsMi40NTktNi43NDUzQzExLjYzNiAwIDExLjgxNDUgMCAxMS45OTMxIDAgMTguNjI4NSAwIDI0IDUuMzcxNSAyNCAxMi4wMDdjLjAxMzcgNi42MjE2LTUuMzU3OCAxMS45OTMtMTEuOTkzMSAxMS45OTN6TTE5LjI3NDIgOC4zMjVoLTEuOTA5NmwtMi42Nzg5IDcuMzM2aDEuOTA5NmwyLjY3ODktNy4zMzZ6Ii8+PC9zdmc+Cg==") center/contain no-repeat!important;font-size:0!important;overflow:hidden}
+
+/* 3개 + 2개 배치, 좁은 화면에서도 로고와 업체명이 겹치지 않도록 정렬 */
+.vendorLogoGrid.vendorRow3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.vendorLogoGrid.vendorRow2{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:10px!important}
+.vendorLogoGrid.vendorRow3 .vendor,.vendorLogoGrid.vendorRow2 .vendor{min-width:0!important}
+@media(max-width:620px){
+  .vendorLogoGrid.vendorRow3,.vendorLogoGrid.vendorRow2{gap:8px!important}
+  .vendorLogoGrid.vendorRow3 .vendor,.vendorLogoGrid.vendorRow2 .vendor{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:44px auto!important;
+    min-height:84px!important;
+    padding:8px 4px!important;
+    row-gap:4px!important;
+    justify-items:center!important;
+    align-content:center!important;
+    text-align:center!important
+  }
+  .vendorLogoGrid.vendorRow3 .vendor .vendorMark,.vendorLogoGrid.vendorRow2 .vendor .vendorMark{
+    justify-self:center!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-width:100%!important
+  }
+  .vendorLogoGrid.vendorRow3 .dellMark,.vendorLogoGrid.vendorRow3 .hpMark,.vendorLogoGrid.vendorRow2 .i3Mark{
+    width:42px!important;
+    min-width:42px!important;
+  }
+  .vendorLogoGrid.vendorRow3 .vendorName,.vendorLogoGrid.vendorRow2 .vendorName{
+    font-size:13px!important;
+    text-align:center!important;
+    line-height:1.15!important;
+    white-space:nowrap
+  }
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -719,7 +757,7 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
 <section class="card">
   <div class="cardTitle">1. 인식 방식 선택</div>
   <div class="sub">업체를 선택하지 않으면 앨범은 자동인식, 업체를 선택하면 해당 업체 방식으로 처리합니다.</div>
-  <div class="vendors vendorLogoGrid">
+  <div class="vendors vendorLogoGrid vendorRow3">
     <button class="vendor" data-vendor="iRay">
       <span class="vendorMark irayMark">iR</span>
       <span class="vendorName">iRay</span>
@@ -728,9 +766,12 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
       <span class="vendorMark dellMark">DELL</span>
       <span class="vendorName">Dell</span>
     </button>
-</div>
-
-<div class="vendors vendorLogoGrid" style="margin-top:10px;">
+    <button class="vendor" data-vendor="HP">
+      <span class="vendorMark hpMark">HP</span>
+      <span class="vendorName">HP</span>
+    </button>
+  </div>
+  <div class="vendors vendorLogoGrid vendorRow2">
     <button class="vendor" data-vendor="Vieworks">
       <span class="vendorMark vieworksMark">VIEWORKS</span>
       <span class="vendorName">Vieworks</span>
@@ -739,7 +780,7 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
       <span class="vendorMark i3Mark"><span>i</span><b>3</b></span>
       <span class="vendorName">i3System</span>
     </button>
-</div>
+  </div>
   <div class="sectionGroove" aria-hidden="true"></div>
   <div class="modeBtns">
     <button class="modeBtn cameraBtn" id="openCameraBtn">
@@ -779,7 +820,7 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
       <span class="hwScannerChevron" aria-hidden="true">⌄</span>
     </button>
     <div class="hwScannerPanel" id="hwScannerPanel" hidden>
-      <div class="hwScannerGuide">① 위에서 업체(iRay · Dell · Vieworks · i3System)를 선택하세요.<br>② 아래 입력칸을 누르고 바코드를 스캔하세요. Enter 없이도 S/N이 자동 등록되고 다음 스캔을 기다립니다.</div>
+      <div class="hwScannerGuide">① 위에서 업체(iRay · Dell · Vieworks · i3System · HP)를 선택하세요.<br>② 아래 입력칸을 누르고 바코드를 스캔하세요. Enter 없이도 S/N이 자동 등록되고 다음 스캔을 기다립니다.</div>
       <label class="hwScannerLabel" for="hwScannerInput">S/N 스캔 대기 <span id="hwScannerVendor">· 업체 미선택</span></label>
       <input class="hwScannerInput" id="hwScannerInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="여기를 클릭하고 바코드를 스캔하세요" inputmode="text">
       <div class="hwScannerActions">
@@ -852,7 +893,7 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
     <div class="rsModalTitle" id="vendorRequiredTitle">업체를 먼저 선택해 주세요</div>
     <div class="rsModalText" style="text-align:center">
       연속촬영은 선택한 업체의 S/N 인식 방식으로 처리됩니다.<br>
-      위에서 <b style="color:#159765">iRay · Dell · Vieworks · i3System</b> 중<br>
+      위에서 <b style="color:#159765">iRay · Dell · Vieworks · i3System · HP</b> 중<br>
       촬영할 업체를 먼저 선택해 주세요.
     </div>
     <div class="rsModalActions" style="grid-template-columns:1fr">
@@ -1056,7 +1097,7 @@ let batchResumeBusy=false;
 
 /* GitHub/동일 폴더의 sn_products.json에서 자동 불러옵니다.
    연결 실패 시 마지막 성공 목록(localStorage)을 사용합니다. */
-let productCatalog={iRay:[],Dell:[],Vieworks:[],i3system:[]};
+let productCatalog={iRay:[],Dell:[],Vieworks:[],i3system:[],HP:[]};
 let productCatalogVersion='';
 let productCatalogSource='준비 중';
 let selectedProducts={};
@@ -1117,7 +1158,7 @@ function showErrorImage(index=0){
   const failedPhoto=failed?.photoId?photoItems.find(x=>x.id===failed.photoId):null;
   const failedVendor=failedPhoto?.vendor||selectedVendor;
   $('manualSnInput').dataset.vendor=failedVendor;
-  $('manualSnInput').placeholder=failedVendor==='i3system'?'예: DIB2746':'S/N 영문·숫자를 입력하세요';
+  $('manualSnInput').placeholder=failedVendor==='i3system'?'예: DIB2746':failedVendor==='HP'?'HP S/N 10자리를 입력하세요':'S/N 영문·숫자를 입력하세요';
   $('manualSnState').textContent=failed.manualDone?'✅ 이 사진은 수동 입력이 완료되었습니다.':vendorInputGuide(failedVendor);
   $('manualSnState').className='manualSnState'+(failed.manualDone?' ok':'');
   openModal('errorViewerModal');
@@ -1200,8 +1241,26 @@ function normalizeI3Serial(value){
   if(plain.startsWith('DIB'))return plain.slice(0,23);
   return plain.slice(0,23);
 }
+// HP Z 워크스테이션: 영문·숫자 10자리 S/N 후보와 명시된 SN 라벨만 사용합니다.
+// 실제 회사 라벨과 대조 전에는 제품번호 등 임의 문자열을 자동 변환하지 않습니다.
+function isHPSerial(value){
+  return /^(?=[A-Z0-9]{10}$)(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]+$/.test(String(value||'').trim().toUpperCase());
+}
+function parseHPExplicitSerials(value){
+  const raw=String(value||'').toUpperCase();
+  const matches=[...raw.matchAll(/(?:^|[^A-Z0-9])(?:SERIAL(?:[\s_-]*NUMBER)?|S\s*\/\s*N|SN)(?:\s*[:#=]\s*|\s+)([A-Z0-9]{10})(?![A-Z0-9_\/-])/g)];
+  return [...new Set(matches.map(m=>m[1]).filter(isHPSerial))];
+}
+function normalizeHPBarcode(value){
+  const raw=String(value||'').trim().replace(/^\][A-Z0-9][0-9]/i,'').trim().toUpperCase();
+  const labeled=parseHPExplicitSerials(raw);
+  if(labeled.length===1)return labeled[0];
+  if(labeled.length>1)return '';
+  return isHPSerial(raw)?raw:'';
+}
 function formatSerialInput(value,vendor=''){
   const plain=plainSerial(value);
+  if(vendor==='HP')return normalizeHPBarcode(value)||plain;
   if(vendor==='i3system'){
     return normalizeI3Serial(value);
   }
@@ -1209,6 +1268,7 @@ function formatSerialInput(value,vendor=''){
   return plain.slice(0,30);
 }
 function vendorInputGuide(vendor=''){
+  if(vendor==='HP')return 'HP: S/N 또는 Serial Number라고 표시된 바코드 · 영문·숫자 10자리';
   if(vendor==='i3system')return 'i3System은 DIB 번호만 사용합니다. 예: XID-24DC-DIB2746 → DIB2746';
   if(vendor==='Vieworks')return 'Vieworks: QR(DataMatrix)의 (21) S/N을 우선 사용하며, 직접 입력은 영문·숫자만 가능합니다.';
   if(vendor==='Dell')return 'Dell: 1D 바코드 형식 · 영문·숫자만 입력 · 하이픈 없음';
@@ -1219,6 +1279,7 @@ function validateSerialFormat(value,vendor=''){
   const formatted=formatSerialInput(value,vendor);
   const plain=plainSerial(formatted);
   if(!plain)return {ok:false,message:'코드를 입력해 주세요.'};
+  if(vendor==='HP'){const ok=isHPSerial(formatted);return {ok,message:ok?'✔ HP S/N 형식 정상':'HP S/N 바코드의 영문·숫자 10자리를 확인해 주세요.'};}
   if(vendor==='i3system'){
     const ok=/^DIB[A-Z0-9]{4,20}$/.test(formatted);
     return {ok,message:ok?'✔ i3System S/N 형식 정상':'i3System은 DIB로 시작하는 S/N만 입력해 주세요. 예: DIB2747'};
@@ -1271,13 +1332,14 @@ function refreshHardwareScannerVendor(){
   if(el)el.textContent=selectedVendor?`· ${vendorLabel(selectedVendor)}`:'· 업체 미선택';
 }
 function hardwareScannerFocus(){
-  if(!selectedVendor){setHardwareScannerStatus('먼저 iRay · Dell · Vieworks · i3System 중 업체를 선택해 주세요.','bad');return;}
+  if(!selectedVendor){setHardwareScannerStatus('먼저 iRay · Dell · Vieworks · i3System · HP 중 업체를 선택해 주세요.','bad');return;}
   const input=$('hwScannerInput');
   if(input){input.focus();input.select();}
-  setHardwareScannerStatus(`${vendorLabel(selectedVendor)} · 스캔 대기 중입니다. 다음 바코드를 찍어 주세요.`);
+  setHardwareScannerStatus(selectedVendor==='HP'?'HP · 제품번호가 아닌 S/N 바코드를 찍어 주세요.':`${vendorLabel(selectedVendor)} · 스캔 대기 중입니다. 다음 바코드를 찍어 주세요.`);
 }
 function normalizeHardwareCode(raw,vendor){
   const source=String(raw||'').trim();
+  if(vendor==='HP')return normalizeHPBarcode(source);
   if(vendor==='Vieworks'){
     const gs1=extractVieworksGs1(source);
     if(gs1)return gs1;
@@ -1368,12 +1430,13 @@ function parseVieworksSnText(text){
   return m ? formatSerialInput(m[1],'Vieworks') : '';
 }
 function unique(arr){return [...new Set(arr.map(clean).filter(Boolean))]}
-function vendorLabel(vendor){return ({Auto:'자동 인식',iRay:'iRay',Dell:'Dell',Vieworks:'Vieworks',i3system:'i3System',Unknown:'업체 미확인',Legacy:'기존 목록'})[vendor]||vendor}
+function vendorLabel(vendor){return ({Auto:'자동 인식',iRay:'iRay',Dell:'Dell',Vieworks:'Vieworks',i3system:'i3System',HP:'HP',Unknown:'업체 미확인',Legacy:'기존 목록'})[vendor]||vendor}
 function vendorLogoHtml(vendor){
   if(vendor==='iRay')return '<span class="vendorGroupLogo iray">iR</span>';
   if(vendor==='Dell')return '<span class="vendorGroupLogo dell">DELL</span>';
   if(vendor==='Vieworks')return '<span class="vendorGroupLogo vieworks">VIEWORKS</span>';
   if(vendor==='i3system')return '<span class="vendorGroupLogo i3">i3</span>';
+  if(vendor==='HP')return '<span class="vendorGroupLogo hp">HP</span>';
   return '<span class="vendorGroupLogo unknown">?</span>';
 }
 
@@ -1383,6 +1446,8 @@ function filterAutoSerialsByVendor(serials=[],vendor='Unknown'){
   if(vendor==='iRay'){
     return filterIRaySerials(vals);
   }
+
+  if(vendor==='HP')return vals.filter(isHPSerial).slice(0,1);
 
   if(vendor==='Dell'){
     // Dell은 Service Tag 7자리 하나만 사용합니다.
@@ -1419,7 +1484,7 @@ function detectVendorFromSerialOnly(serials=[]){
 }
 async function detectPhotoVendor(source,serials=[]){
   const quickVendor=detectVendorFromSerialOnly(serials);
-  if(quickVendor)return quickVendor;
+  if(quickVendor && !(quickVendor==='Dell'&&serials.some(isHPSerial)))return quickVendor;
   try{
     setLive('업체 로고·문구 확인 중…','busy');
     const rec=await Tesseract.recognize(source,'eng');
@@ -1428,9 +1493,10 @@ async function detectPhotoVendor(source,serials=[]){
     if(compact.includes('VIEWORKS'))return 'Vieworks';
     if(compact.includes('I3SYSTEM')||compact.includes('I3SYSTEN'))return 'i3system';
     if(compact.includes('IRAY')||compact.includes('IRAYTECH'))return 'iRay';
+    if(/\bHP\b|\bHEWLETT[\s-]+PACKARD\b|\bZ2\s*G9\b/.test(raw))return 'HP';
     if(compact.includes('DELL')||compact.includes('SERVICETAG'))return 'Dell';
   }catch{}
-  return 'Unknown';
+  return quickVendor||'Unknown';
 }
 
 function parseSerials(text,vendor){
@@ -1991,9 +2057,55 @@ async function extractDellTopServiceTag(source){
   }
 }
 
+async function extractHPSerial(source){
+  let bitmap=null,base=null;
+  const found=[];
+  const collect=async canvas=>{
+    try{found.push(...await tryNativeBarcode(canvas))}catch{}
+    try{found.push(...tryZXingCanvas(canvas))}catch{}
+  };
+  const labeled=()=>unique(found.flatMap(parseHPExplicitSerials));
+  const candidates=()=>unique(found.map(normalizeHPBarcode).filter(Boolean));
+  try{
+    setLive('HP S/N 바코드 확인 중…','busy');
+    bitmap=await sourceToBitmap(source);
+    base=makeScanCanvas(bitmap,1800);
+    await collect(base);
+    if(labeled().length===1)return labeled();
+    if(labeled().length>1)return [];
+    // 주변 바코드가 함께 찍힐 수 있으므로 위/가운데/아래 영역도 각각 확인합니다.
+    const w=base.width,h=base.height;
+    for(const start of [0,.30,.57]){
+      const y=Math.round(h*start);
+      const band=cropCanvas(base,0,y,w,Math.max(1,Math.min(h-y,Math.round(h*.46))),1.35);
+      try{await collect(band)}finally{releaseCanvas(band)}
+      if(labeled().length===1)return labeled();
+      if(labeled().length>1)return [];
+    }
+    const codes=candidates();
+    // S/N으로 추정되는 바코드가 하나뿐일 때는 바로 인식합니다.
+    if(codes.length===1)return codes;
+    // 다수 후보가 있거나 바코드 인식 실패 시 명시적인 SN 문구만 OCR로 재확인합니다.
+    setLive('HP S/N 라벨 확인 중…','busy');
+    if(typeof Tesseract==='undefined')return [];
+    const rec=await Tesseract.recognize(base,'eng');
+    const explicit=parseHPExplicitSerials(rec?.data?.text||'');
+    if(explicit.length!==1)return [];
+    if(codes.length&&!codes.includes(explicit[0]))return [];
+    return explicit;
+  }catch(e){
+    console.error('[HP S/N 인식 오류]',e);
+    return [];
+  }finally{
+    releaseCanvas(base);
+    if(bitmap!==source)releaseDecodedImage(bitmap);
+  }
+}
+
 async function extractSerial(source){
   setLive('QR·1D 바코드 확인 중…','busy');
   if(selectedVendor==='iRay')lastIRayDebug='';
+  if(selectedVendor==='HP')return await extractHPSerial(source);
 
   // Dell은 전체 사진을 스캔하지 않고 맨 위 Service Tag 바코드만 인식합니다.
   if(selectedVendor==='Dell'){
@@ -2216,12 +2328,13 @@ function openFailedPhoto(item,photoIndex){
 }
 
 function assignUnknownVendor(vendor,entries){
-  const valid=['iRay','Dell','Vieworks','i3system'];
+  const valid=['iRay','Dell','Vieworks','i3system','HP'];
   if(!valid.includes(vendor))return toast('업체를 선택해 주세요');
   const itemMap=new Map();
   entries.forEach(entry=>{if(entry.item)itemMap.set(entry.item.id,entry.item)});
   const items=[...itemMap.values()];
   if(!items.length)return toast('변경할 사진이 없어요');
+  if(vendor==='HP'&&items.some(item=>item.serials.length>1||item.serials.some(x=>!isHPSerial(x))))return toast('HP로 변경하기 전에 S/N을 확인해 주세요');
   items.forEach(item=>{
     item.vendor=vendor;
     if(vendor==='i3system'){
@@ -2247,10 +2360,11 @@ function assignUnknownVendor(vendor,entries){
 }
 
 function assignLegacyVendor(vendor,entries){
-  const valid=['iRay','Dell','Vieworks','i3system'];
+  const valid=['iRay','Dell','Vieworks','i3system','HP'];
   if(!valid.includes(vendor))return toast('업체를 선택해 주세요');
   const codes=unique(entries.map(entry=>entry.value).filter(Boolean));
   if(!codes.length)return toast('변경할 코드가 없어요');
+  if(vendor==='HP'&&codes.some(x=>!isHPSerial(x)))return toast('HP S/N 10자리 형식을 확인해 주세요');
 
   if(vendor==='i3system'){
     const converted=new Map();
@@ -2290,6 +2404,9 @@ const SUPPLEMENTAL_PRODUCTS={
   Dell:[
     {partNo:'RA-00S-6119',name:'DELL PRO SLIM QCS'},
     {partNo:'RA-00S-6120',name:'DELL Workstation (Type B)'}
+  ],
+  HP:[
+    {partNo:'RA-00S-6060',name:'W-Station HP Z2 G9 (A Type)'}
   ]
 };
 
@@ -2313,13 +2430,14 @@ function classifyVendorFromRow(partNo,name,location){
   if(/\bI[-\s]?RAY\b|\bIRAY\b/.test(n)) return 'iRay';
   if(/\bVIEWORKS\b/.test(n)) return 'Vieworks';
   if(/\bDELL\b/.test(n)) return 'Dell';
+  if(/\bHP\b|\bHEWLETT[\s-]+PACKARD\b/.test(n)) return 'HP';
   if(/\bXID[-\s]?[A-Z0-9]/.test(n)) return 'i3system';
 
   return '';
 }
 
 function normalizeProductCatalogFromRows(rows){
-  const normalized={iRay:[],Dell:[],Vieworks:[],i3system:[]};
+  const normalized={iRay:[],Dell:[],Vieworks:[],i3system:[],HP:[]};
   const seen=new Set();
 
   rows.forEach(row=>{
@@ -2398,7 +2516,7 @@ async function loadProductCatalog(){
     const rows=sheetRowsFromWorkbook(wb);
     const normalized=normalizeProductCatalogFromRows(rows);
     const total=Object.values(normalized).reduce((n,a)=>n+a.length,0);
-    if(!total)throw new Error('4개 업체 품목을 찾지 못했습니다.');
+    if(!total)throw new Error('5개 업체 품목을 찾지 못했습니다.');
 
     productCatalog=normalized;
     try{
@@ -2406,13 +2524,13 @@ async function loadProductCatalog(){
         vendors:productCatalog,savedAt:Date.now()
       }));
     }catch{}
-    updateCatalogSyncState(`✅ material.xlsx 연결됨 · 4개 업체 품목 ${total}개`,'ok');
+    updateCatalogSyncState(`✅ material.xlsx 연결됨 · 5개 업체 품목 ${total}개`,'ok');
     render();
   }catch(err){
     try{
       const cached=JSON.parse(localStorage.getItem(PRODUCT_CATALOG_CACHE_KEY)||'null');
       const raw=cached?.vendors||{};
-      const normalized={iRay:[],Dell:[],Vieworks:[],i3system:[]};
+      const normalized={iRay:[],Dell:[],Vieworks:[],i3system:[],HP:[]};
       Object.keys(normalized).forEach(v=>{
         normalized[v]=Array.isArray(raw[v])?raw[v].filter(x=>x?.partNo&&x?.name):[];
       });
@@ -2426,7 +2544,7 @@ async function loadProductCatalog(){
       }
     }catch{}
     // 엑셀이나 로컬 캐시가 없어도 별도 등록 품목은 언제나 사용 가능합니다.
-    productCatalog=applySupplementalProducts({iRay:[],Dell:[],Vieworks:[],i3system:[]});
+    productCatalog=applySupplementalProducts({iRay:[],Dell:[],Vieworks:[],i3system:[],HP:[]});
     updateCatalogSyncState(`⚠️ material.xlsx 연결 실패 · 기본 등록 품목만 표시 (${err?.message||'오류'})`,'warn');
     render();
   }
@@ -2538,7 +2656,7 @@ function render(){
 
   const linkedSerials=new Set(photoItems.flatMap(item=>item.serials));
   const groups=new Map();
-  const order=['iRay','Dell','Vieworks','i3system','Unknown','Legacy'];
+  const order=['iRay','Dell','Vieworks','i3system','HP','Unknown','Legacy'];
   photoItems.forEach((item,photoIndex)=>{
     const vendor=item.vendor||'Unknown';
     if(!groups.has(vendor))groups.set(vendor,[]);
@@ -2552,7 +2670,7 @@ function render(){
   const legacyValues=results.filter(x=>!linkedSerials.has(x));
   legacyValues.forEach(value=>{
     const assigned=legacyVendorAssignments[value];
-    const vendor=['iRay','Dell','Vieworks','i3system'].includes(assigned)?assigned:'Legacy';
+    const vendor=['iRay','Dell','Vieworks','i3system','HP'].includes(assigned)?assigned:'Legacy';
     if(!groups.has(vendor))groups.set(vendor,[]);
     groups.get(vendor).push({value,legacy:true});
   });
@@ -2583,6 +2701,7 @@ function render(){
         <option value="Dell">Dell</option>
         <option value="Vieworks">Vieworks</option>
         <option value="i3system">i3System</option>
+        <option value="HP">HP</option>
       </select>
       <div class="legacyVendorAssignHelp">업체를 선택하면 바로 적용됩니다. 사진은 이전 세션 종료 후 보관되지 않아 연결할 수 없습니다.</div>`;
       const select=assign.querySelector('select');
@@ -2598,6 +2717,7 @@ function render(){
         <option value="Dell">Dell</option>
         <option value="Vieworks">Vieworks</option>
         <option value="i3system">i3System</option>
+        <option value="HP">HP</option>
       </select>
       <div class="unknownVendorAssignHelp">업체를 선택하면 바로 적용되어 해당 업체 그룹으로 이동합니다.</div>`;
       const select=assign.querySelector('select');
@@ -3191,7 +3311,7 @@ async function loadSession(){
     if(Array.isArray(x))results=unique(x);
     const scanned=JSON.parse(sessionStorage.getItem('raySnScannedEntries')||'[]');
     if(Array.isArray(scanned)){
-      scannedEntries=scanned.filter(x=>x && typeof x.value==='string' && ['iRay','Dell','Vieworks','i3system'].includes(x.vendor))
+      scannedEntries=scanned.filter(x=>x && typeof x.value==='string' && ['iRay','Dell','Vieworks','i3system','HP'].includes(x.vendor))
         .map(x=>({value:clean(x.value),vendor:x.vendor}));
       results=unique([...results,...scannedEntries.map(x=>x.value)]);
     }
@@ -3200,7 +3320,7 @@ async function loadSession(){
     const products=JSON.parse(sessionStorage.getItem('raySnSelectedProducts')||'{}');
     if(products&&typeof products==='object'&&!Array.isArray(products))selectedProducts=products;
     const storedVendor=sessionStorage.getItem('raySnSelectedVendor')||'';
-    if(['iRay','Dell','Vieworks','i3system'].includes(storedVendor)){
+    if(['iRay','Dell','Vieworks','i3system','HP'].includes(storedVendor)){
       selectedVendor=storedVendor;
       document.querySelectorAll('.vendor').forEach(btn=>{
         btn.classList.toggle('active',btn.dataset.vendor===storedVendor);
@@ -3526,7 +3646,7 @@ async function processFiles(files,opts={}){
 
         // 자동인식은 업체를 찾은 뒤 그 업체의 실제 S/N 규칙으로 한 번 더 걸러냅니다.
         // 일반 문구나 엉뚱한 바코드가 결과 목록에 섞이는 것을 막습니다.
-        item.serials=filterAutoSerialsByVendor(item.serials,item.vendor);
+        item.serials=item.vendor==='HP'?unique(await extractHPSerial(sourceFile)):filterAutoSerialsByVendor(item.serials,item.vendor);
       }
 
       addedTotal+=item.serials.length;
@@ -3637,7 +3757,7 @@ function addManualSerial(){
 function buildGroupedShareText(){
   rebuildResults();
   const groups=new Map();
-  const order=['iRay','Dell','Vieworks','i3system','Unknown','Legacy'];
+  const order=['iRay','Dell','Vieworks','i3system','HP','Unknown','Legacy'];
 
   photoItems.forEach(item=>{
     if(!item.serials.length)return;
