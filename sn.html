@@ -552,6 +552,11 @@ main{padding:14px 0!important}.card{border-radius:21px!important;border:1px soli
   color:#17324b;padding:0 11px;font-size:13px;font-weight:900;outline:none
 }
 .productSelect:focus{border-color:#28b779;box-shadow:0 0 0 3px rgba(40,183,121,.10)}
+.manualProductFields{margin-top:9px;display:grid;gap:8px}
+.manualProductFields[hidden]{display:none}
+.manualProductFields label{display:grid;gap:4px;font-size:11px;font-weight:900;color:#226f52}
+.manualProductFields input{width:100%;min-height:44px;border:1px solid #b8dccc;border-radius:11px;background:#fff;color:#17324b;padding:10px 11px;font-size:16px;font-weight:800;outline:none}
+.manualProductFields input:focus{border-color:#28b779;box-shadow:0 0 0 3px rgba(40,183,121,.10)}
 .productPicked{
   margin-top:7px;padding:8px 10px;border-radius:10px;background:#eaf8f1;color:#25684f;
   font-size:11px;font-weight:900;line-height:1.45
@@ -1046,6 +1051,8 @@ let productCatalog={iRay:[],Dell:[],Vieworks:[],i3system:[]};
 let productCatalogVersion='';
 let productCatalogSource='준비 중';
 let selectedProducts={};
+const MANUAL_PRODUCT_KEY='__ray_manual_product__';
+function isCompleteProduct(p){return !!(p&&String(p.partNo||'').trim()&&String(p.name||'').trim());}
 const collapsedVendorGroups=new Set();
 const $=id=>document.getElementById(id);
 const video=$('video'), canvas=$('captureCanvas'), imageInput=$('imageInput');
@@ -2418,6 +2425,7 @@ async function loadProductCatalog(){
 function productKey(product){return product?`${product.partNo}||${product.name}`:''}
 function displayProductName(product){
   if(!product)return '';
+  if(product.manual)return String(product.name||'').trim();
   const original=String(product.name||'').trim();
   const partNo=String(product.partNo||'').trim();
   if(!original||!partNo)return original;
@@ -2440,57 +2448,86 @@ function ensureSingleProductSelected(vendor){
   if(items.length===1 && !selectedProducts[vendor]) selectedProducts[vendor]=items[0];
 }
 function createProductSelector(vendor,codeCount){
+  // MAT 목록이 없는 경우에도 알려진 4개 업체의 신규 품목을 직접 입력할 수 있습니다.
+  if(!Object.prototype.hasOwnProperty.call(productCatalog,vendor) || !codeCount)return null;
   const items=productCatalog[vendor]||[];
-  if(!items.length || !codeCount)return null;
-
   ensureSingleProductSelected(vendor);
 
   const box=document.createElement('div');
   box.className='productSelectBox';
-
   const picked=selectedProducts[vendor]||null;
-  const options=[
-    `<option value="">품번 · 품명을 선택하세요</option>`,
-    ...items.map(item=>{
-      const key=productKey(item);
-      const selected=picked&&productKey(picked)===key?' selected':'';
-      return `<option value="${key.replace(/"/g,'&quot;')}"${selected}>${displayProductName(item)}</option>`;
-    })
-  ].join('');
 
   box.innerHTML=`
     <div class="productSelectTop">
       <div class="productSelectTitle">출고 품목 선택</div>
-      <div class="productSelectState${picked?' ok':''}">${picked?'선택 완료':'Teams 공유 전 선택'}</div>
+      <div class="productSelectState"></div>
     </div>
-    <select class="productSelect" aria-label="${vendorLabel(vendor)} 출고 품목 선택">${options}</select>
-    <div class="productPicked" style="${picked?'':'display:none'}"></div>
+    <select class="productSelect" aria-label="${vendorLabel(vendor)} 출고 품목 선택"></select>
+    <div class="manualProductFields" hidden>
+      <label>신규 품번<input class="manualPartNo" type="text" placeholder="품번을 입력하세요" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label>신규 품명<input class="manualProductName" type="text" placeholder="품명을 입력하세요" autocomplete="off"></label>
+    </div>
+    <div class="productPicked" style="display:none"></div>
     <div class="productHint">예약번호는 앱에서 입력하지 않습니다. 품목만 선택하면 Teams 공유 내용에 품번·품명이 함께 들어갑니다.</div>`;
 
   const select=box.querySelector('.productSelect');
   const state=box.querySelector('.productSelectState');
   const pickedBox=box.querySelector('.productPicked');
+  const fields=box.querySelector('.manualProductFields');
+  const partInput=box.querySelector('.manualPartNo');
+  const nameInput=box.querySelector('.manualProductName');
+  function addOption(value,label){
+    const option=document.createElement('option');
+    option.value=value;
+    option.textContent=label;
+    select.appendChild(option);
+  }
+  addOption('','품번 · 품명을 선택하세요');
+  items.forEach(item=>addOption(productKey(item),displayProductName(item)));
+  // 세션 복구 직후 MAT 로딩 전에도 기존 선택을 유지합니다.
+  if(picked && !picked.manual && !findProductByKey(vendor,productKey(picked))){
+    addOption(productKey(picked),displayProductName(picked));
+  }
+  addOption(MANUAL_PRODUCT_KEY,'기타 (신규 품목)');
+  select.value=picked?(picked.manual?MANUAL_PRODUCT_KEY:productKey(picked)):'';
+  if(picked?.manual){
+    partInput.value=picked.partNo||'';
+    nameInput.value=picked.name||'';
+  }
 
   function paint(){
     const p=selectedProducts[vendor]||null;
-    if(p){
-      state.textContent='선택 완료';
-      state.className='productSelectState ok';
-      pickedBox.style.display='block';
-      pickedBox.textContent=displayProductName(p);
-    }else{
-      state.textContent='Teams 공유 전 선택';
-      state.className='productSelectState';
-      pickedBox.style.display='none';
-      pickedBox.textContent='';
-    }
+    fields.hidden=!p?.manual;
+    const complete=isCompleteProduct(p);
+    state.textContent=complete?'선택 완료':p?.manual?'품번 · 품명 입력 필요':'Teams 공유 전 선택';
+    state.className='productSelectState'+(complete?' ok':'');
+    pickedBox.style.display=complete?'block':'none';
+    pickedBox.textContent=complete?(p.manual?`${p.partNo} · ${displayProductName(p)}`:displayProductName(p)):'';
   }
+  function updateManual(){
+    if(select.value!==MANUAL_PRODUCT_KEY)return;
+    selectedProducts[vendor]={manual:true,partNo:partInput.value.trim().toUpperCase(),name:nameInput.value.trim()};
+    paint();
+    saveSession();
+  }
+  partInput.addEventListener('input',updateManual);
+  nameInput.addEventListener('input',updateManual);
   paint();
 
   select.addEventListener('change',()=>{
-    const p=findProductByKey(vendor,select.value);
+    if(select.value===MANUAL_PRODUCT_KEY){
+      partInput.value='';
+      nameInput.value='';
+      updateManual();
+      partInput.focus();
+      return;
+    }
+    const previous=selectedProducts[vendor];
+    const p=findProductByKey(vendor,select.value)||(!previous?.manual && productKey(previous)===select.value?previous:null);
     if(p) selectedProducts[vendor]=p;
     else delete selectedProducts[vendor];
+    partInput.value='';
+    nameInput.value='';
     paint();
     saveSession();
     if(p){
@@ -3630,10 +3667,10 @@ function buildGroupedShareText(){
   order.forEach(vendor=>{
     const codes=unique(groups.get(vendor)||[]);
     if(!codes.length)return;
-    if(productCatalog[vendor]?.length && !selectedProducts[vendor])missing.push(vendorLabel(vendor));
+    if(Object.prototype.hasOwnProperty.call(productCatalog,vendor) && !isCompleteProduct(selectedProducts[vendor]))missing.push(vendorLabel(vendor));
   });
   if(missing.length){
-    return {ok:false,message:`${missing.join(', ')} 품목을 먼저 선택해 주세요.`,text:''};
+    return {ok:false,message:`${missing.join(', ')} 품목을 선택하거나 신규 품번·품명을 모두 입력해 주세요.`,text:''};
   }
 
   const shareTotal=unique([...groups.values()].flat()).length;
