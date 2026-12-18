@@ -552,11 +552,6 @@ main{padding:14px 0!important}.card{border-radius:21px!important;border:1px soli
   color:#17324b;padding:0 11px;font-size:13px;font-weight:900;outline:none
 }
 .productSelect:focus{border-color:#28b779;box-shadow:0 0 0 3px rgba(40,183,121,.10)}
-.manualProductFields{margin-top:9px;display:grid;gap:8px}
-.manualProductFields[hidden]{display:none}
-.manualProductFields label{display:grid;gap:4px;font-size:11px;font-weight:900;color:#226f52}
-.manualProductFields input{width:100%;min-height:44px;border:1px solid #b8dccc;border-radius:11px;background:#fff;color:#17324b;padding:10px 11px;font-size:16px;font-weight:800;outline:none}
-.manualProductFields input:focus{border-color:#28b779;box-shadow:0 0 0 3px rgba(40,183,121,.10)}
 .productPicked{
   margin-top:7px;padding:8px 10px;border-radius:10px;background:#eaf8f1;color:#25684f;
   font-size:11px;font-weight:900;line-height:1.45
@@ -990,7 +985,15 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
     <div class="rsModalTitle" id="teamsSelfTitle">내 Teams 바로가기 설정</div>
     <div class="teamsModalSub">회사 Teams에서 사용하는 <b>내 이메일 주소</b>를 한 번만 저장하면,<br>다음부터는 이름 검색 없이 내 채팅으로 바로 이동합니다.</div>
     <input class="teamsEmailInput" id="teamsSelfEmail" type="email" inputmode="email" autocomplete="email" placeholder="예: name@company.com">
-    <div class="teamsSelfHint">이 값은 이 휴대폰의 RaySmart에만 저장됩니다. 다른 팀원의 폰에는 각자 자기 계정을 따로 저장하면 됩니다.</div>
+    <div class="teamsSelfHint">설정은 현재 PC 또는 휴대폰의 RaySmart에만 저장됩니다. 각자 자신의 계정을 저장하세요.</div>
+    <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:10px;border:1px solid #d9e5f2;border-radius:11px;font-size:12px;font-weight:800;color:#34506f">
+      <input id="teamsSafeMode" type="checkbox" style="flex:0 0 auto;margin-top:2px;width:17px;height:17px;appearance:auto;-webkit-appearance:checkbox">
+      <span>Teams 중복 방지 모드<br><small style="font-weight:600;color:#68778a">자동 입력 대신 내용을 복사하고 내 채팅을 엽니다. Teams 입력창에 남은 기존 문구가 있으면 지운 후 Ctrl+V 또는 붙여넣기를 한 번 실행하세요.</small></span>
+    </label>
+    <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:10px;border:1px solid #d9e5f2;border-radius:11px;font-size:12px;font-weight:800;color:#34506f">
+      <input id="teamsDirectApp" type="checkbox" style="flex:0 0 auto;margin-top:2px;width:17px;height:17px;appearance:auto;-webkit-appearance:checkbox">
+      <span>PC Teams 앱 바로 열기<br><small style="font-weight:600;color:#68778a">PC에 Teams 앱이 설치되어 있다면 중간 웹 화면을 건너뜁니다. 앱이 열리지 않으면 이 설정을 해제하세요.</small></span>
+    </label>
     <div class="teamsModalStored" id="teamsSelfStored">현재 저장된 계정: 없음</div>
     <div class="teamsModalActions3">
       <button class="rsModalBtn cancel" id="teamsSelfCancel" type="button">취소</button>
@@ -1038,6 +1041,12 @@ const irayScanCanvas=document.createElement('canvas');
 
 let pendingTeamsShareText='';
 const TEAMS_SELF_UPN_KEY='raySmartTeamsSelfUpn';
+const TEAMS_SAFE_MODE_KEY='raySmartTeamsSafeMode';
+const TEAMS_DIRECT_APP_KEY='raySmartTeamsDirectApp';
+let teamsLaunchBusy=false;
+let teamsLaunchNavigating=false;
+let teamsLaunchLeft=false;
+let teamsLaunchTimer=null;
 let activeBatchId='';
 let activeBatchTotal=0;
 let activeBatchIndex=0;
@@ -1051,8 +1060,9 @@ let productCatalog={iRay:[],Dell:[],Vieworks:[],i3system:[]};
 let productCatalogVersion='';
 let productCatalogSource='준비 중';
 let selectedProducts={};
-const MANUAL_PRODUCT_KEY='__ray_manual_product__';
-function isCompleteProduct(p){return !!(p&&String(p.partNo||'').trim()&&String(p.name||'').trim());}
+const OTHER_PRODUCT_KEY='__ray_other_product__';
+function isOtherProduct(p){return !!(p&&(p.other===true||p.manual===true));}
+function isCompleteProduct(p){return isOtherProduct(p)||!!(p&&String(p.partNo||'').trim()&&String(p.name||'').trim());}
 const collapsedVendorGroups=new Set();
 const $=id=>document.getElementById(id);
 const video=$('video'), canvas=$('captureCanvas'), imageInput=$('imageInput');
@@ -2425,7 +2435,7 @@ async function loadProductCatalog(){
 function productKey(product){return product?`${product.partNo}||${product.name}`:''}
 function displayProductName(product){
   if(!product)return '';
-  if(product.manual)return String(product.name||'').trim();
+  if(isOtherProduct(product))return '기타 (신규 품목)';
   const original=String(product.name||'').trim();
   const partNo=String(product.partNo||'').trim();
   if(!original||!partNo)return original;
@@ -2448,7 +2458,7 @@ function ensureSingleProductSelected(vendor){
   if(items.length===1 && !selectedProducts[vendor]) selectedProducts[vendor]=items[0];
 }
 function createProductSelector(vendor,codeCount){
-  // MAT 목록이 없는 경우에도 알려진 4개 업체의 신규 품목을 직접 입력할 수 있습니다.
+  // MAT에 없는 신규 품목은 기타로 선택하여 S/N만 공유합니다.
   if(!Object.prototype.hasOwnProperty.call(productCatalog,vendor) || !codeCount)return null;
   const items=productCatalog[vendor]||[];
   ensureSingleProductSelected(vendor);
@@ -2463,19 +2473,13 @@ function createProductSelector(vendor,codeCount){
       <div class="productSelectState"></div>
     </div>
     <select class="productSelect" aria-label="${vendorLabel(vendor)} 출고 품목 선택"></select>
-    <div class="manualProductFields" hidden>
-      <label>신규 품번<input class="manualPartNo" type="text" placeholder="품번을 입력하세요" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-      <label>신규 품명<input class="manualProductName" type="text" placeholder="품명을 입력하세요" autocomplete="off"></label>
-    </div>
     <div class="productPicked" style="display:none"></div>
-    <div class="productHint">예약번호는 앱에서 입력하지 않습니다. 품목만 선택하면 Teams 공유 내용에 품번·품명이 함께 들어갑니다.</div>`;
+    <div class="productHint"></div>`;
 
   const select=box.querySelector('.productSelect');
   const state=box.querySelector('.productSelectState');
   const pickedBox=box.querySelector('.productPicked');
-  const fields=box.querySelector('.manualProductFields');
-  const partInput=box.querySelector('.manualPartNo');
-  const nameInput=box.querySelector('.manualProductName');
+  const hint=box.querySelector('.productHint');
   function addOption(value,label){
     const option=document.createElement('option');
     option.value=value;
@@ -2485,52 +2489,38 @@ function createProductSelector(vendor,codeCount){
   addOption('','품번 · 품명을 선택하세요');
   items.forEach(item=>addOption(productKey(item),displayProductName(item)));
   // 세션 복구 직후 MAT 로딩 전에도 기존 선택을 유지합니다.
-  if(picked && !picked.manual && !findProductByKey(vendor,productKey(picked))){
+  if(picked && !isOtherProduct(picked) && !findProductByKey(vendor,productKey(picked))){
     addOption(productKey(picked),displayProductName(picked));
   }
-  addOption(MANUAL_PRODUCT_KEY,'기타 (신규 품목)');
-  select.value=picked?(picked.manual?MANUAL_PRODUCT_KEY:productKey(picked)):'';
-  if(picked?.manual){
-    partInput.value=picked.partNo||'';
-    nameInput.value=picked.name||'';
-  }
+  addOption(OTHER_PRODUCT_KEY,'기타 (신규 품목)');
+  select.value=picked?(isOtherProduct(picked)?OTHER_PRODUCT_KEY:productKey(picked)):'';
 
   function paint(){
     const p=selectedProducts[vendor]||null;
-    fields.hidden=!p?.manual;
     const complete=isCompleteProduct(p);
-    state.textContent=complete?'선택 완료':p?.manual?'품번 · 품명 입력 필요':'Teams 공유 전 선택';
+    state.textContent=complete?'선택 완료':'Teams 공유 전 선택';
     state.className='productSelectState'+(complete?' ok':'');
     pickedBox.style.display=complete?'block':'none';
-    pickedBox.textContent=complete?(p.manual?`${p.partNo} · ${displayProductName(p)}`:displayProductName(p)):'';
+    pickedBox.textContent=complete?displayProductName(p):'';
+    hint.textContent=isOtherProduct(p)
+      ?'기타 (신규 품목)는 품번·품명 없이 S/N만 Teams로 공유합니다.'
+      :'예약번호는 앱에서 입력하지 않습니다. 품목만 선택하면 Teams 공유 내용에 품번·품명이 함께 들어갑니다.';
   }
-  function updateManual(){
-    if(select.value!==MANUAL_PRODUCT_KEY)return;
-    selectedProducts[vendor]={manual:true,partNo:partInput.value.trim().toUpperCase(),name:nameInput.value.trim()};
-    paint();
-    saveSession();
-  }
-  partInput.addEventListener('input',updateManual);
-  nameInput.addEventListener('input',updateManual);
   paint();
 
   select.addEventListener('change',()=>{
-    if(select.value===MANUAL_PRODUCT_KEY){
-      partInput.value='';
-      nameInput.value='';
-      updateManual();
-      partInput.focus();
-      return;
-    }
     const previous=selectedProducts[vendor];
-    const p=findProductByKey(vendor,select.value)||(!previous?.manual && productKey(previous)===select.value?previous:null);
+    const p=select.value===OTHER_PRODUCT_KEY
+      ?{other:true}
+      :select.value?(findProductByKey(vendor,select.value)||(!isOtherProduct(previous)&&productKey(previous)===select.value?previous:null)):null;
     if(p) selectedProducts[vendor]=p;
     else delete selectedProducts[vendor];
-    partInput.value='';
-    nameInput.value='';
     paint();
     saveSession();
-    if(p){
+    if(isOtherProduct(p)){
+      toast('기타 (신규 품목) 선택됨');
+      setStatus(`${vendorLabel(vendor)} · 기타 (신규 품목) · S/N만 공유합니다.`,'ok');
+    }else if(p){
       toast(`${p.partNo} 선택됨`);
       setStatus(`${vendorLabel(vendor)} 출고 품목: ${displayProductName(p)}`,'ok');
     }
@@ -2754,6 +2744,7 @@ function deletePendingPhoto(){
 
 
 function resetEverything(){
+  releaseTeamsLaunch();
   clearBatchStore();
   clearPersistedCapturePhotos();
   cancelShareAutoReset(false);
@@ -2802,6 +2793,7 @@ function resetEverything(){
 }
 
 function clearAllSnData(message='목록이 초기화되었습니다. 새로운 촬영을 시작하세요.'){
+  releaseTeamsLaunch();
   clearPersistedCapturePhotos();
   photoItems.forEach(x=>{if(x?.url)URL.revokeObjectURL(x.url)});
   photoItems=[];
@@ -2882,6 +2874,7 @@ function runPendingShareReset(){
   if(document.hidden || document.visibilityState!=='visible')return;
 
   shareResetPendingReturn=false;
+  releaseTeamsLaunch();
   try{sessionStorage.removeItem('raySnShareResetPending')}catch{}
   toast('✓ 공유되었습니다');
   setStatus('공유되었습니다. 확인을 누르면 목록이 초기화되며, 목록 유지를 누르면 그대로 유지됩니다.','ok');
@@ -3670,7 +3663,7 @@ function buildGroupedShareText(){
     if(Object.prototype.hasOwnProperty.call(productCatalog,vendor) && !isCompleteProduct(selectedProducts[vendor]))missing.push(vendorLabel(vendor));
   });
   if(missing.length){
-    return {ok:false,message:`${missing.join(', ')} 품목을 선택하거나 신규 품번·품명을 모두 입력해 주세요.`,text:''};
+    return {ok:false,message:`${missing.join(', ')} 품목을 먼저 선택해 주세요.`,text:''};
   }
 
   const shareTotal=unique([...groups.values()].flat()).length;
@@ -3681,7 +3674,7 @@ function buildGroupedShareText(){
 
     lines.push(`[${vendorLabel(vendor)}] ${codes.length}개`);
     const p=selectedProducts[vendor];
-    if(p){
+    if(p&&!isOtherProduct(p)){
       lines.push(`품번 : ${p.partNo}`);
       lines.push(`품명 : ${displayProductName(p)}`);
     }
@@ -3697,11 +3690,47 @@ async function copyAll(){const text=results.filter(Boolean).join('\n');if(!text)
 
 
 function getTeamsSelfUpn(){return (localStorage.getItem(TEAMS_SELF_UPN_KEY)||'').trim()}
+function getTeamsSafeMode(){return localStorage.getItem(TEAMS_SAFE_MODE_KEY)==='1'}
+function getTeamsDirectApp(){return localStorage.getItem(TEAMS_DIRECT_APP_KEY)==='1'}
+function acquireTeamsLaunch(){
+  if(teamsLaunchBusy)return false;
+  teamsLaunchBusy=true;
+  teamsLaunchNavigating=false;
+  teamsLaunchLeft=false;
+  ['shareBtn','teamsSelfSave','teamsNativeShare'].forEach(id=>{if($(id))$(id).disabled=true});
+  return true;
+}
+function releaseTeamsLaunch(){
+  clearTimeout(teamsLaunchTimer);
+  teamsLaunchTimer=null;
+  teamsLaunchBusy=false;
+  teamsLaunchNavigating=false;
+  teamsLaunchLeft=false;
+  ['shareBtn','teamsSelfSave','teamsNativeShare'].forEach(id=>{if($(id))$(id).disabled=false});
+}
+function navigateTeamsOnce(url){
+  teamsLaunchNavigating=true;
+  shareResetPendingReturn=true;
+  try{sessionStorage.setItem('raySnShareResetPending','1')}catch{}
+  // 브라우저가 이동하지 않는 경우에도 영구적으로 버튼이 잠기지 않도록 합니다.
+  teamsLaunchTimer=setTimeout(()=>{
+    if(document.hidden||!document.hasFocus())return;
+    releaseTeamsLaunch();
+    setStatus('Teams에서 전송 여부를 먼저 확인해 주세요. 필요한 경우에만 다시 공유하세요.');
+  },8000);
+  try{window.location.assign(url)}
+  catch(e){
+    shareResetPendingReturn=false;
+    try{sessionStorage.removeItem('raySnShareResetPending')}catch{}
+    releaseTeamsLaunch();
+    setStatus('Teams를 열지 못했습니다. 다시 시도해 주세요.','bad');
+  }
+}
 function isValidTeamsUpn(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((value||'').trim())}
 function updateTeamsSelfUi(){
   const upn=getTeamsSelfUpn();
   const bar=$('teamsSelfBar'), value=$('teamsSelfValue'), stored=$('teamsSelfStored'), del=$('teamsSelfDelete');
-  if(value)value.textContent=upn||'미설정 · 처음 한 번만 내 계정을 저장하세요';
+  if(value)value.textContent=upn?(upn+(getTeamsDirectApp()?' · 앱 바로 열기':'')+(getTeamsSafeMode()?' · 중복 방지 모드':'')):'미설정 · 처음 한 번만 내 계정을 저장하세요';
   if(stored)stored.textContent=`현재 저장된 계정: ${upn||'없음'}`;
   bar?.classList.toggle('ready',!!upn);
   if($('teamsSelfSetupBtn'))$('teamsSelfSetupBtn').textContent=upn?'변경':'설정';
@@ -3711,18 +3740,22 @@ function openTeamsSelfSettings(shareText=''){
   pendingTeamsShareText=shareText||'';
   const upn=getTeamsSelfUpn();
   $('teamsSelfEmail').value=upn;
+  $('teamsSafeMode').checked=getTeamsSafeMode();
+  $('teamsDirectApp').checked=getTeamsDirectApp();
   updateTeamsSelfUi();
   openModal('teamsSelfModal');
   setTimeout(()=>$('teamsSelfEmail')?.focus(),180);
 }
 async function writeShareClipboard(text){
   try{await navigator.clipboard.writeText(text);return true}catch{}
+  let ta=null;
   try{
-    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();return true;
-  }catch{return false}
+    ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();return document.execCommand('copy');
+  }catch{return false}finally{ta?.remove()}
 }
 async function nativeShareText(text){
+  if(!acquireTeamsLaunch())return false;
   try{
     if(navigator.share){
       await navigator.share({title:'RaySmart S/N 추출 결과',text});
@@ -3731,31 +3764,51 @@ async function nativeShareText(text){
     }
     const copied=await writeShareClipboard(text);
     if(copied){toast('공유용 내용을 복사했습니다');setStatus('공유용 내용이 복사되었습니다. Teams에 붙여넣어 주세요.','ok')}
+    else setStatus('복사하지 못했습니다. 다시 시도해 주세요.','bad');
     return copied;
   }catch(e){
     if(e?.name==='AbortError'){toast('공유가 취소되었습니다');setStatus('공유가 취소되었습니다. 현재 목록은 그대로 유지됩니다.','');return false}
     toast('공유 중 오류가 발생했습니다');setStatus('공유 중 오류가 발생했습니다. 목록은 그대로 유지됩니다.','bad');return false;
+  }finally{
+    // 공유창을 닫은 직후 연속 클릭도 방지합니다.
+    if(teamsLaunchBusy)teamsLaunchTimer=setTimeout(releaseTeamsLaunch,900);
   }
 }
 async function openTeamsSelfChat(text){
+  if(teamsLaunchBusy)return;
   const upn=getTeamsSelfUpn();
   if(!upn){openTeamsSelfSettings(text);return}
-  const base=`https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(upn)}`;
+  // 앱이 설치된 PC에서만 사용자가 직접 켠 설정에 따라 전용 프로토콜을 사용합니다.
+  // 중복 전송을 막기 위해 앱 실행 후 HTTPS 주소를 자동으로 재시도하지 않습니다.
+  const scheme=getTeamsDirectApp()?'msteams':'https';
+  const base=`${scheme}://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(upn)}`;
   const withMessage=`${base}&message=${encodeURIComponent(text)}`;
-  // iRay처럼 S/N이 많아 URL이 길어지면 Teams 모바일에서 링크가 무시될 수 있습니다.
-  // 이 경우에는 휴대폰의 공유창을 열어 내용 전체를 Teams로 안전하게 넘깁니다.
-  const usePrefill=withMessage.length<6500;
-  if(!usePrefill){
-    setStatus('S/N이 많아 휴대폰 공유창으로 보냅니다. Teams를 선택해 주세요.','ok');
+
+  if(getTeamsSafeMode()){
+    if(!acquireTeamsLaunch())return;
+    const copied=await writeShareClipboard(text);
+    if(!copied){
+      releaseTeamsLaunch();
+      setStatus('내용을 복사하지 못했습니다. 다시 시도해 주세요.','bad');
+      toast('복사 실패');
+      return;
+    }
+    setStatus('내 Teams 채팅을 엽니다. 입력창에서 Ctrl+V 또는 붙여넣기를 한 번 해주세요.','ok');
+    toast('복사 완료 · Teams에서 붙여넣기');
+    // Teams 자동 입력을 요청하지 않아 기존 메시지를 중복 삽입하는 경로를 피합니다.
+    navigateTeamsOnce(base);
+    return;
+  }
+  // iRay 등 긴 메시지는 기존 공유창으로 처리합니다.
+  if(withMessage.length>=6500){
+    setStatus('S/N이 많아 공유창으로 보냅니다. Teams를 선택해 주세요.','ok');
     toast('공유창에서 Teams를 선택해 주세요');
     return nativeShareText(text);
   }
+  if(!acquireTeamsLaunch())return;
   setStatus('내 Teams 채팅을 여는 중… 전송 버튼만 눌러주세요.','ok');
   toast('내 Teams로 이동합니다');
-  // 직접 Teams로 이동하는 경우에도 RaySmart 복귀 후 공유 완료/확인 후 초기화 안내를 이어갑니다.
-  shareResetPendingReturn=true;
-  try{sessionStorage.setItem('raySnShareResetPending','1')}catch{}
-  setTimeout(()=>{window.location.href=withMessage},80);
+  navigateTeamsOnce(withMessage);
 }
 
 function setInputMode(mode=''){
@@ -3874,6 +3927,10 @@ document.addEventListener('visibilitychange',()=>{
       }
     }
   }
+});
+window.addEventListener('blur',()=>{if(teamsLaunchNavigating)teamsLaunchLeft=true});
+window.addEventListener('focus',()=>{
+  if(teamsLaunchNavigating&&teamsLaunchLeft&&!document.hidden)runPendingShareReset();
 });
 window.addEventListener('pageshow',()=>{
   runPendingShareReset();
@@ -4090,12 +4147,8 @@ $('shareBtn').addEventListener('click',async()=>{
     setStatus(shareData.message,'bad');
     return;
   }
-  $('shareBtn').disabled=true;
-  try{
-    await openTeamsSelfChat(shareData.text);
-  }finally{
-    $('shareBtn').disabled=false;
-  }
+  if(teamsLaunchBusy)return;
+  await openTeamsSelfChat(shareData.text);
 });
 $('teamsSelfSetupBtn').addEventListener('click',()=>openTeamsSelfSettings(''));
 $('teamsSelfCancel').addEventListener('click',()=>{pendingTeamsShareText='';closeModal('teamsSelfModal')});
@@ -4103,6 +4156,8 @@ $('teamsSelfSave').addEventListener('click',async()=>{
   const upn=$('teamsSelfEmail').value.trim();
   if(!isValidTeamsUpn(upn)){toast('Teams 이메일 주소를 확인해 주세요');$('teamsSelfEmail').focus();return}
   localStorage.setItem(TEAMS_SELF_UPN_KEY,upn);
+  localStorage.setItem(TEAMS_SAFE_MODE_KEY,$('teamsSafeMode').checked?'1':'0');
+  localStorage.setItem(TEAMS_DIRECT_APP_KEY,$('teamsDirectApp').checked?'1':'0');
   updateTeamsSelfUi();
   closeModal('teamsSelfModal');
   toast('내 Teams 계정을 저장했습니다');
@@ -4111,6 +4166,10 @@ $('teamsSelfSave').addEventListener('click',async()=>{
 });
 $('teamsSelfDelete').addEventListener('click',()=>{
   localStorage.removeItem(TEAMS_SELF_UPN_KEY);
+  localStorage.removeItem(TEAMS_SAFE_MODE_KEY);
+  localStorage.removeItem(TEAMS_DIRECT_APP_KEY);
+  $('teamsSafeMode').checked=false;
+  $('teamsDirectApp').checked=false;
   $('teamsSelfEmail').value='';
   pendingTeamsShareText='';
   updateTeamsSelfUi();
