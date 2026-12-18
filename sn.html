@@ -713,18 +713,40 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
 
 </style>
 <style id="vendor-row-layout">
+/* HP artwork must remain blue in selected state. */
+.vendor.active .vendorMark.hpMark{filter:none!important;}
+
 .hpMark,.vendorGroupLogo.hp{border-radius:50%!important;background:#fff url("data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiI+PHRpdGxlPkhQPC90aXRsZT48cGF0aCBmaWxsPSIjMDA5NkQ2IiBkPSJNMTIuMDA2OSAyNGgtLjM1NzJsMi40NTktNi43NDUzaDMuMzc5NmMuNTkwNyAwIDEuMjM2NC0uNDUzMyAxLjQ0MjQtMS4wMTY2bDIuNjY1Mi03LjMwODVjLjQzOTYtMS4xOTUyLS4yNDczLTIuMTcwNi0xLjUyNS0yLjE3MDZoLTQuNjk4M2wtMy45MjkgMTAuNzk4LTIuMjI1NSA2LjEyN0MzLjkyOSAyMi40MzQgMCAxNy42ODA2IDAgMTIuMDA3IDAgNi40OTggMy43MDkyIDEuODU0NiA4Ljc2NDcuNDM5Nkw2LjQ3MDUgNi43NTkgMi42NTE0IDE3LjI1NDdoMi41NDE1TDguNDQ4OCA4LjMzOWgxLjkwOTVsLTMuMjU1OCA4LjkxNThIOS42NDRsMy4wMjIzLTguMzI1MWMuNDM5Ni0xLjE5NTItLjI0NzMtMi4xNzA2LTEuNTI1LTIuMTcwNmgtMi4xNDNsMi40NTktNi43NDUzQzExLjYzNiAwIDExLjgxNDUgMCAxMS45OTMxIDAgMTguNjI4NSAwIDI0IDUuMzcxNSAyNCAxMi4wMDdjLjAxMzcgNi42MjE2LTUuMzU3OCAxMS45OTMtMTEuOTkzMSAxMS45OTN6TTE5LjI3NDIgOC4zMjVoLTEuOTA5NmwtMi42Nzg5IDcuMzM2aDEuOTA5NmwyLjY3ODktNy4zMzZ6Ii8+PC9zdmc+Cg==") center/contain no-repeat!important;font-size:0!important;overflow:hidden}
 
 /* 3개 + 2개 배치, 좁은 화면에서도 로고와 업체명이 겹치지 않도록 정렬 */
 .vendorLogoGrid.vendorRow3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .vendorLogoGrid.vendorRow2{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:10px!important}
-.vendorLogoGrid.vendorRow3 .vendor,.vendorLogoGrid.vendorRow2 .vendor{min-width:0!important}
+.vendorLogoGrid.vendorRow3 .vendor,.vendorLogoGrid.vendorRow2 .vendor{
+  min-width:0!important;
+  min-height:90px!important;
+  grid-template-columns:66px minmax(0,1fr)!important;
+}
+.vendorLogoGrid.vendorRow3 .vendor .vendorMark,.vendorLogoGrid.vendorRow2 .vendor .vendorMark{
+  height:56px!important;
+  min-height:56px!important;
+  justify-self:center!important;
+}
+.vendorLogoGrid.vendorRow3 .dellMark,.vendorLogoGrid.vendorRow3 .hpMark,.vendorLogoGrid.vendorRow2 .i3Mark{
+  width:56px!important;
+  min-width:56px!important;
+}
+.vendorLogoGrid.vendorRow3 .vendorName,.vendorLogoGrid.vendorRow2 .vendorName{font-size:17px!important}
+.vendorLogoGrid.vendorRow3 .irayMark{font-size:35px!important}
+.vendorLogoGrid.vendorRow3 .dellMark{font-size:12px!important}
+.vendorLogoGrid.vendorRow2 .vieworksMark{font-size:14px!important}
+.vendorLogoGrid.vendorRow2 .i3Mark{font-size:29px!important}
+.vendorLogoGrid.vendorRow2 .i3Mark b{font-size:31px!important}
 @media(max-width:620px){
   .vendorLogoGrid.vendorRow3,.vendorLogoGrid.vendorRow2{gap:8px!important}
   .vendorLogoGrid.vendorRow3 .vendor,.vendorLogoGrid.vendorRow2 .vendor{
     grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:44px auto!important;
-    min-height:84px!important;
+    grid-template-rows:52px auto!important;
+    min-height:98px!important;
     padding:8px 4px!important;
     row-gap:4px!important;
     justify-items:center!important;
@@ -733,16 +755,16 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
   }
   .vendorLogoGrid.vendorRow3 .vendor .vendorMark,.vendorLogoGrid.vendorRow2 .vendor .vendorMark{
     justify-self:center!important;
-    height:42px!important;
-    min-height:42px!important;
+    height:50px!important;
+    min-height:50px!important;
     max-width:100%!important
   }
   .vendorLogoGrid.vendorRow3 .dellMark,.vendorLogoGrid.vendorRow3 .hpMark,.vendorLogoGrid.vendorRow2 .i3Mark{
-    width:42px!important;
-    min-width:42px!important;
+    width:50px!important;
+    min-width:50px!important;
   }
   .vendorLogoGrid.vendorRow3 .vendorName,.vendorLogoGrid.vendorRow2 .vendorName{
-    font-size:13px!important;
+    font-size:15px!important;
     text-align:center!important;
     line-height:1.15!important;
     white-space:nowrap
