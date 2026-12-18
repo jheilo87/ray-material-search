@@ -712,6 +712,17 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
 @media(max-width:520px){.rsHeader{padding:21px 15px 16px!important}.rsHeaderBrand{padding-right:96px!important;min-height:79px!important}.rsBrand{font-size:30px!important}.rsPageTitle{font-size:17px!important}.rsNavBtn{top:25px!important;width:38px!important;height:38px!important}.rsBack{right:58px!important}.rsHome{right:13px!important}.card{padding:16px!important;border-radius:22px!important}.modeBtn{border-radius:17px!important}}
 
 </style>
+<style id="pc-copy-preview-style">
+.pcCopyPanel[hidden],.pcCopyText[hidden]{display:none!important}
+.pcCopyPanel{margin:14px 0 12px;padding:14px;border:1px solid #cfe5dc;border-radius:16px;background:#f5fbf8;box-sizing:border-box}
+.pcCopyHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pcCopyTitle{font-weight:900;color:#176449;font-size:16px}
+.pcCopyButton{border:1px solid #168a5a;background:#168a5a;color:#fff;border-radius:10px;padding:10px 14px;font-weight:850;font-size:13px;cursor:pointer;min-height:40px}
+.pcCopyButton:disabled{opacity:.5;cursor:not-allowed}
+.pcCopyHint{color:#64796e;font-size:12px;line-height:1.5;margin:8px 0 10px}
+.pcCopyText{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:110px;overflow:auto;border:1px solid #d3dfd9;border-radius:10px;padding:12px;background:#fff;color:#263e36;font-family:inherit;font-size:15px;line-height:1.5;white-space:pre;user-select:text;-webkit-user-select:text;tab-size:4}
+.pcCopyText:focus{outline:2px solid #28b779;outline-offset:2px}
+</style>
 <style id="vendor-row-layout">
 /* HP artwork must remain blue in selected state. */
 .vendor.active .vendorMark.hpMark{filter:none!important;}
@@ -881,8 +892,16 @@ main>.card:first-child::before{content:"";position:absolute;inset:0 0 auto;heigh
   <div class="resultHead"><div class="cardTitle">2. S/N 결과</div><div class="count" id="resultCount">0건</div></div>
   <div class="empty" id="empty">아직 추출된 S/N이 없습니다.</div>
   <div class="list" id="resultList"></div>
+  <section class="pcCopyPanel" id="pcCopyPanel" hidden aria-labelledby="pcCopyTitle">
+    <div class="pcCopyHead">
+      <div class="pcCopyTitle" id="pcCopyTitle">출고 정보</div>
+      <button type="button" class="pcCopyButton" id="copyDetailsBtn" disabled>전체 정보 복사</button>
+    </div>
+    <p class="pcCopyHint" id="pcCopyHint" aria-live="polite">필요한 부분을 선택해 엑셀에 붙여넣으세요.</p>
+    <textarea class="pcCopyText" id="pcCopyText" aria-label="출고 정보 복사용 텍스트" readonly spellcheck="false" rows="8" hidden></textarea>
+  </section>
   <div class="actions">
-    <button class="action copy" id="copyBtn">전체 복사</button>
+    <button class="action copy" id="copyBtn">S/N만 복사</button>
     <button class="action share" id="shareBtn">Teams로 보내기</button>
     <button class="action clear" id="clearBtn">목록 비우기</button>
 
@@ -2656,6 +2675,7 @@ function createProductSelector(vendor,codeCount){
     if(p) selectedProducts[vendor]=p;
     else delete selectedProducts[vendor];
     paint();
+    updatePcCopyPreview();
     saveSession();
     if(isOtherProduct(p)){
       toast('기타 (신규 품목) 선택됨');
@@ -2843,6 +2863,7 @@ function render(){
 
     list.appendChild(group);
   });
+  updatePcCopyPreview();
   saveSession();
 }
 
@@ -3826,7 +3847,38 @@ function buildGroupedShareText(){
   });
 
   // 예약번호는 엑셀에서 직접 입력하며, Teams에는 품번·품명·S/N만 공유합니다.
-  return {ok:true,message:'',text:lines.join('\r\n').trim()};
+  return {ok:true,message:'',text:lines.join('\r\n').trim(),total:shareTotal};
+}
+function updatePcCopyPreview(){
+  const panel=$('pcCopyPanel'), field=$('pcCopyText'), hint=$('pcCopyHint'), button=$('copyDetailsBtn');
+  if(!panel||!field||!hint||!button)return null;
+  panel.hidden=!results.length;
+  const data=results.length?buildGroupedShareText():null;
+  const ready=!!(data?.ok&&data.total>0);
+  button.disabled=!ready;
+  field.hidden=!ready;
+  if(!ready){
+    field.value='';
+    hint.textContent=data?.message||(results.length?'현재 작업에서 등록한 S/N이 없습니다.':'필요한 부분을 선택해 엑셀에 붙여넣으세요.');
+    return null;
+  }
+  const value=data.text.replace(/\r\n/g,'\n');
+  if(field.value!==value){
+    field.value=value;
+    field.rows=Math.min(24,Math.max(7,value.split('\n').length));
+  }
+  hint.textContent='필요한 품번·품명·S/N을 선택해 복사하거나 전체 정보를 한 번에 복사하세요.';
+  return data;
+}
+async function copyFullDetails(){
+  const data=updatePcCopyPreview();
+  if(!data)return;
+  if(await writeShareClipboard(data.text))toast('전체 정보 복사 완료 · Ctrl+V로 붙여넣기');
+  else{
+    const field=$('pcCopyText');
+    field.focus();field.select();
+    toast('자동 복사 실패 · 선택한 내용을 직접 복사해 주세요');
+  }
 }
 async function copyAll(){const text=results.filter(Boolean).join('\n');if(!text)return toast('복사할 S/N이 없어요');try{await navigator.clipboard.writeText(text)}catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('전체 복사 완료')}
 
@@ -4281,6 +4333,7 @@ imageInput.addEventListener('change',async()=>{
 $('albumDateCancel').addEventListener('click',()=>finishAlbumDateCheck(false));
 $('albumDateContinue').addEventListener('click',()=>finishAlbumDateCheck(true));
 $('copyBtn').addEventListener('click',copyAll);
+$('copyDetailsBtn').addEventListener('click',copyFullDetails);
 $('shareBtn').addEventListener('click',async()=>{
   if(!results.length)return toast('보낼 S/N이 없어요');
   const shareData=buildGroupedShareText();
